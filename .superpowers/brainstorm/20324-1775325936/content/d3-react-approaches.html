@@ -1,0 +1,42 @@
+<h2>D3 + React Integration Strategy</h2>
+<p class="subtitle">This shapes how the graph editor is built and how interactive updates flow</p>
+
+<div class="options">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>D3 owns the SVG DOM</h3>
+      <p>React mounts a <code>&lt;svg ref&gt;</code> container. D3 takes full control inside it — nodes, edges, force simulation, drag, zoom all managed imperatively. React only manages state outside the graph canvas.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul><li>Classic D3 patterns — tons of examples</li><li>Best performance for large graphs</li><li>D3 drag + force simulation work naturally</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Graph state lives in two places (D3 + React)</li><li>Syncing D3 DOM ↔ React state is error-prone</li><li>Harder to test</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>React owns the SVG, D3 is math-only <span style="color:#3fb950;font-size:12px">★ Recommended</span></h3>
+      <p>React renders <code>&lt;circle&gt;</code> and <code>&lt;line&gt;</code> elements from state. D3 is used only for force simulation positions (via <code>useEffect</code>), scales, and color interpolation — never touches the DOM directly.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul><li>Single source of truth in React state</li><li>Clean data flow: graph state → D3 positions → re-render</li><li>Easy to test, easy to reason about</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Force simulation tick requires careful useEffect wiring</li><li>Slightly more boilerplate upfront</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Skip D3 entirely — React + custom physics</h3>
+      <p>Write a simple spring-force simulation in TypeScript yourself (100–150 lines). React renders everything. No D3 dependency at all.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul><li>Maximum learning — you understand every line</li><li>No library mismatch issues</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Re-inventing the wheel for graph layout</li><li>Edge cases in physics sim take time to tune</li><li>Less resume signal than "used D3"</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>

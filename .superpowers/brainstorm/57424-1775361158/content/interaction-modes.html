@@ -1,0 +1,51 @@
+<h2>Interactive Feature Ideas</h2>
+<p class="subtitle">Ways users can explore how PageRank responds to the web structure. Multi-select the ones you want.</p>
+
+<div class="options" data-multiselect>
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Random Surfer Mode</h3>
+      <p>A "surfer" token animates across the graph following links (85% chance) or teleporting (15% chance). As it visits nodes, a visit-frequency bar builds up alongside the PageRank bar. Users watch empirical frequency converge to the theoretical rank — making the Markov chain interpretation concrete.</p>
+      <p style="margin-top:6px;font-size:11px;color:#3fb950">★ Highest educational value — directly demonstrates <em>why</em> PageRank = stationary distribution</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Rank Flow Visualization</h3>
+      <p>Click any node to see animated "rank flow" — pulses travel along incoming edges showing how much rank each neighbor contributes. The thickness/speed of each pulse is proportional to the contribution. Explains intuitively why having high-ranked linkers matters more than many low-ranked ones.</p>
+      <p style="margin-top:6px;font-size:11px;color:#58a6ff">★ Visually striking — great for demos and the "aha moment"</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Live Graph Editing + Reconvergence</h3>
+      <p>Add or remove a node/edge and watch the ranks smoothly animate to their new steady-state values. The key is the animation — users see which nodes gain rank and which lose it, and can trace why (e.g. "I added a link from B to D, so D's rank went up"). Already planned, but making reconvergence visually smooth is what makes it interactive.</p>
+      <p style="margin-top:6px;font-size:11px;color:#8b949e">Already in scope — this makes it feel alive rather than static</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="d" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>Damping Factor Live Scrubbing</h3>
+      <p>As the user drags the damping slider, ranks update in real time (no need to re-run). At d=1.0 (no teleportation) dangling nodes cause problems and the visualization shows it. At d=0.0 all ranks equalize. Dragging slowly between them makes the effect of teleportation tangible.</p>
+      <p style="margin-top:6px;font-size:11px;color:#8b949e">Low implementation cost, high "play with it" factor</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="e" onclick="toggleSelect(this)">
+    <div class="letter">E</div>
+    <div class="content">
+      <h3>"What If I Add a Link?" Prediction Mode</h3>
+      <p>Hover over a potential new edge (not yet added) and see a ghost preview of what the ranks <em>would</em> become if you added it. Rank bars show a before/after delta in a subtle overlay. Clicking confirms the addition. Teaches the relationship between link structure and rank before committing.</p>
+      <p style="margin-top:6px;font-size:11px;color:#d2a8ff">More complex to build — but very satisfying UX</p>
+    </div>
+  </div>
+
+</div>

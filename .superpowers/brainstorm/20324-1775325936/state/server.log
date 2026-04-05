@@ -1,0 +1,3 @@
+{"type":"server-started","port":56965,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:56965","screen_dir":"/Users/azhou/Coding/page-rank/.superpowers/brainstorm/20324-1775325936/content","state_dir":"/Users/azhou/Coding/page-rank/.superpowers/brainstorm/20324-1775325936/state"}
+{"type":"screen-added","file":"/Users/azhou/Coding/page-rank/.superpowers/brainstorm/20324-1775325936/content/layout-options.html"}
+{"type":"server-stopped","reason":"idle timeout"}
