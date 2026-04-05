@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { SAMPLE_GRAPHS } from './examples/sampleGraphs';
 import { useGraph } from './hooks/useGraph';
 import { usePageRank } from './hooks/usePageRank';
+import { useSurferMode } from './modes/useSurferMode';
 import type { AppConfig, InteractionMode } from './types';
 import CollapsiblePanel from './components/CollapsiblePanel';
 import TopBar from './components/TopBar';
@@ -34,6 +35,19 @@ export default function App() {
   );
 
   const nodeIds = useMemo(() => graph.nodes.map(n => n.id), [graph.nodes]);
+
+  const { surferState, visitFrequency, reset: resetSurfer } = useSurferMode(
+    graph.nodes,
+    graph.edges,
+    config.dampingFactor,
+    config.animationSpeed,
+    mode === 'surfer'
+  );
+
+  // Reset surfer when switching away from surfer mode
+  useEffect(() => {
+    if (mode !== 'surfer') resetSurfer();
+  }, [mode, resetSurfer]);
 
   // Track pending edge source for shift+click edge creation
   const pendingEdgeSourceRef = useRef<string | null>(null);
@@ -108,9 +122,6 @@ export default function App() {
     return A;
   }, [graph.nodes, graph.edges]);
 
-  // nodeIds kept for future Task 17 (surfer mode)
-  void nodeIds;
-
   return (
     <div className="bg-gray-950 text-gray-100 h-screen flex flex-col overflow-hidden">
       <TopBar
@@ -135,6 +146,7 @@ export default function App() {
           onNodeDragStart={graph.pinNode}
           onNodeDrag={graph.pinNode}
           onNodeDragEnd={graph.unpinNode}
+          surferNodeId={mode === 'surfer' ? surferState.currentNodeId : null}
         />
 
         <div className="w-56 bg-gray-900 border-l border-gray-800 flex-shrink-0 flex flex-col overflow-y-auto">
@@ -144,6 +156,7 @@ export default function App() {
               rankVector={pageRank.prState?.rankVector ?? null}
               nodeColor={graph.nodeColor}
               iteration={pageRank.prState?.iteration ?? 0}
+              visitFrequency={mode === 'surfer' ? visitFrequency : undefined}
             />
             {pageRank.prState && pageRank.prState.deltaHistory.length > 0 && (
               <ConvergenceSpark
