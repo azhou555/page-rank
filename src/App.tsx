@@ -9,6 +9,7 @@ import GraphCanvas from './components/GraphCanvas';
 import RankDisplay from './components/RankDisplay';
 import ConvergenceSpark from './components/ConvergenceSpark';
 import ControlPanel from './components/ControlPanel';
+import MatrixView from './components/MatrixView';
 
 const DEFAULT_CONFIG: AppConfig = {
   dampingFactor: 0.85,
@@ -91,7 +92,22 @@ export default function App() {
     pendingEdgeSourceRef.current = null;
   }, [mode]);
 
-  // Suppress unused warning for nodeIds (used in future tasks)
+  const nodeLabels = useMemo(() => graph.nodes.map(n => n.label), [graph.nodes]);
+
+  const adjacencyMatrix = useMemo(() => {
+    const n = graph.nodes.length;
+    if (n === 0) return [];
+    const idToIdx = new Map(graph.nodes.map((node, i) => [node.id, i]));
+    const A = Array.from({ length: n }, () => new Array(n).fill(0));
+    graph.edges.forEach(e => {
+      const i = idToIdx.get(e.target);
+      const j = idToIdx.get(e.source);
+      if (i !== undefined && j !== undefined) A[i][j] = 1;
+    });
+    return A;
+  }, [graph.nodes, graph.edges]);
+
+  // nodeIds kept for future Task 17 (surfer mode)
   void nodeIds;
 
   return (
@@ -156,7 +172,13 @@ export default function App() {
 
       <div className="flex-shrink-0">
         <CollapsiblePanel title="Matrix View" subtitle="Adjacency · Transition · Google">
-          <div className="text-xs text-gray-600">Matrix view coming in Task 15</div>
+          <MatrixView
+            labels={nodeLabels}
+            adjacencyMatrix={adjacencyMatrix}
+            transitionMatrix={pageRank.prState?.transitionMatrix ?? []}
+            googleMatrix={pageRank.prState?.googleMatrix ?? []}
+            dampingFactor={config.dampingFactor}
+          />
         </CollapsiblePanel>
         <CollapsiblePanel title="Math Explainer" subtitle="Step-by-step explanation">
           <div className="text-xs text-gray-600">Math explainer coming in Task 16</div>
