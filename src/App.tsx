@@ -8,6 +8,7 @@ import TopBar from './components/TopBar';
 import GraphCanvas from './components/GraphCanvas';
 import RankDisplay from './components/RankDisplay';
 import ConvergenceSpark from './components/ConvergenceSpark';
+import ControlPanel from './components/ControlPanel';
 
 const DEFAULT_CONFIG: AppConfig = {
   dampingFactor: 0.85,
@@ -134,6 +135,21 @@ export default function App() {
                 converged={pageRank.prState.converged}
               />
             )}
+            <ControlPanel
+              dampingFactor={config.dampingFactor}
+              animationSpeed={config.animationSpeed}
+              isPlaying={pageRank.isPlaying}
+              iteration={pageRank.prState?.iteration ?? 0}
+              lastDelta={pageRank.prState?.deltaHistory.at(-1) ?? null}
+              converged={pageRank.prState?.converged ?? false}
+              showDanglingWarning={pageRank.showDanglingWarning}
+              onDampingChange={d => setConfig(c => ({ ...c, dampingFactor: d }))}
+              onSpeedChange={ms => setConfig(c => ({ ...c, animationSpeed: ms }))}
+              onPlay={pageRank.play}
+              onPause={pageRank.pause}
+              onStep={pageRank.step}
+              onReset={pageRank.reset}
+            />
           </div>
         </div>
       </div>
