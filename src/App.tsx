@@ -14,6 +14,9 @@ import ConvergenceSpark from './components/ConvergenceSpark';
 import ControlPanel from './components/ControlPanel';
 import MatrixView from './components/MatrixView';
 import MathExplainer from './components/MathExplainer';
+import PageRank101Panel from './components/PageRank101Panel';
+import CalloutToast, { type Callout } from './components/CalloutToast';
+import { hasDanglingNodes } from './core/graph';
 
 const DEFAULT_CONFIG: AppConfig = {
   dampingFactor: 0.85,
@@ -26,6 +29,27 @@ export default function App() {
   const [mode, setMode] = useState<InteractionMode>('edit');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
+  const [firedCallouts, setFiredCallouts] = useState<Set<string>>(new Set());
+  const [calloutQueue, setCalloutQueue] = useState<Callout[]>([]);
+
+  const activeCallout = calloutQueue[0] ?? null;
+
+  function enqueueCallout(c: Callout) {
+    setCalloutQueue(prev => {
+      if (prev.length >= 3) return prev;
+      return [...prev, c];
+    });
+  }
+
+  function dismissCallout() {
+    setCalloutQueue(prev => prev.slice(1));
+  }
+
+  function fire(id: string, title: string, message: string, accentColor: string) {
+    if (firedCallouts.has(id)) return;
+    setFiredCallouts(prev => new Set(prev).add(id));
+    enqueueCallout({ id, title, message, accentColor });
+  }
 
   const graph = useGraph(SAMPLE_GRAPHS[1]); // start with 6-node web
   const pageRank = usePageRank(
@@ -146,6 +170,95 @@ export default function App() {
     pendingEdgeSourceRef.current = null;
   }, [mode]);
 
+  // Converged
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (pageRank.prState?.converged) {
+      fire(
+        'converged',
+        'Converged!',
+        "The rank vector is now the stationary distribution of the random surfer. No matter how many more steps you run, the values won't change.",
+        'border-green-400'
+      );
+    }
+  }, [pageRank.prState?.converged]);
+
+  // Dominant node (≥50% rank)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const rv = pageRank.prState?.rankVector;
+    if (!rv || rv.length === 0) return;
+    const maxRank = Math.max(...rv);
+    if (maxRank >= 0.5) {
+      const idx = rv.indexOf(maxRank);
+      const label = graph.nodes[idx]?.label ?? `Node ${idx}`;
+      const pct = Math.round(maxRank * 100);
+      fire(
+        'dominant-node',
+        'Rank dominance',
+        `${label} holds ${pct}% of all rank. It has many high-ranked pages linking to it — or it's the only page being linked to.`,
+        'border-yellow-400'
+      );
+    }
+  }, [pageRank.prState?.rankVector]);
+
+  // Dangling node
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const nodeIds = graph.nodes.map(n => n.id);
+    if (nodeIds.length === 0) return;
+    if (hasDanglingNodes(graph.nodes.length, graph.edges, nodeIds)) {
+      const hasOut = new Set(graph.edges.map(e => e.source));
+      const dangling = graph.nodes.find(n => !hasOut.has(n.id));
+      const label = dangling?.label ?? 'A node';
+      fire(
+        'dangling-node',
+        'Dangling node',
+        `${label} has no outgoing links. Without the teleportation fix (the damping factor), rank would pool here permanently and never flow outward.`,
+        'border-orange-400'
+      );
+    }
+  }, [graph.edges, graph.nodes]);
+
+  // Surfer convergence at 200 steps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (mode === 'surfer' && surferState.totalSteps >= 200) {
+      fire(
+        'surfer-convergence',
+        'Empirical convergence',
+        'After 200 random steps, the visit frequency (green) is converging to the theoretical PageRank (blue). This is what it means to be a stationary distribution.',
+        'border-purple-400'
+      );
+    }
+  }, [surferState.totalSteps, mode]);
+
+  // Damping = 0
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (config.dampingFactor === 0) {
+      fire(
+        'damping-zero',
+        'Damping = 0',
+        'All teleportation, no link-following. Every page gets equal rank regardless of graph structure — the topology is completely ignored.',
+        'border-blue-400'
+      );
+    }
+  }, [config.dampingFactor]);
+
+  // Damping = 1
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (config.dampingFactor === 1) {
+      fire(
+        'damping-one',
+        'Damping = 1',
+        'No teleportation. On graphs with dangling nodes or disconnected components, rank can pool and the algorithm may not converge.',
+        'border-red-400'
+      );
+    }
+  }, [config.dampingFactor]);
+
   const nodeLabels = useMemo(() => graph.nodes.map(n => n.label), [graph.nodes]);
 
   const adjacencyMatrix = useMemo(() => {
@@ -234,6 +347,9 @@ export default function App() {
       </div>
 
       <div className="flex-shrink-0">
+        <CollapsiblePanel title="PageRank 101" subtitle="What is PageRank and why does it work?" defaultOpen={true}>
+          <PageRank101Panel />
+        </CollapsiblePanel>
         <CollapsiblePanel title="Matrix View" subtitle="Adjacency · Transition · Google">
           <MatrixView
             labels={nodeLabels}
@@ -256,6 +372,7 @@ export default function App() {
           />
         </CollapsiblePanel>
       </div>
+      <CalloutToast callout={activeCallout} onDismiss={dismissCallout} />
     </div>
   );
 }
