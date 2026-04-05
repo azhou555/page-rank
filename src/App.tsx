@@ -10,6 +10,7 @@ import RankDisplay from './components/RankDisplay';
 import ConvergenceSpark from './components/ConvergenceSpark';
 import ControlPanel from './components/ControlPanel';
 import MatrixView from './components/MatrixView';
+import MathExplainer from './components/MathExplainer';
 
 const DEFAULT_CONFIG: AppConfig = {
   dampingFactor: 0.85,
@@ -180,8 +181,17 @@ export default function App() {
             dampingFactor={config.dampingFactor}
           />
         </CollapsiblePanel>
-        <CollapsiblePanel title="Math Explainer" subtitle="Step-by-step explanation">
-          <div className="text-xs text-gray-600">Math explainer coming in Task 16</div>
+        <CollapsiblePanel
+          title="Math Explainer"
+          subtitle={pageRank.prState ? `Iteration ${pageRank.prState.iteration}` : 'Not started'}
+        >
+          <MathExplainer
+            prState={pageRank.prState}
+            nodes={graph.nodes}
+            dampingFactor={config.dampingFactor}
+            epsilon={config.epsilon}
+            selectedNodeId={selectedNodeId}
+          />
         </CollapsiblePanel>
       </div>
     </div>
