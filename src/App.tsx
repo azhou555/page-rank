@@ -29,7 +29,7 @@ export default function App() {
   const [mode, setMode] = useState<InteractionMode>('edit');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
-  const [firedCallouts, setFiredCallouts] = useState<Set<string>>(new Set());
+  const firedCalloutsRef = useRef<Set<string>>(new Set());
   const [calloutQueue, setCalloutQueue] = useState<Callout[]>([]);
 
   const activeCallout = calloutQueue[0] ?? null;
@@ -46,8 +46,8 @@ export default function App() {
   }
 
   function fire(id: string, title: string, message: string, accentColor: string) {
-    if (firedCallouts.has(id)) return;
-    setFiredCallouts(prev => new Set(prev).add(id));
+    if (firedCalloutsRef.current.has(id)) return;
+    firedCalloutsRef.current.add(id);
     enqueueCallout({ id, title, message, accentColor });
   }
 
@@ -171,7 +171,6 @@ export default function App() {
   }, [mode]);
 
   // Converged
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (pageRank.prState?.converged) {
       fire(
@@ -184,7 +183,6 @@ export default function App() {
   }, [pageRank.prState?.converged]);
 
   // Dominant node (≥50% rank)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const rv = pageRank.prState?.rankVector;
     if (!rv || rv.length === 0) return;
@@ -203,7 +201,6 @@ export default function App() {
   }, [pageRank.prState?.rankVector]);
 
   // Dangling node
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const nodeIds = graph.nodes.map(n => n.id);
     if (nodeIds.length === 0) return;
@@ -221,7 +218,6 @@ export default function App() {
   }, [graph.edges, graph.nodes]);
 
   // Surfer convergence at 200 steps
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (mode === 'surfer' && surferState.totalSteps >= 200) {
       fire(
@@ -234,7 +230,6 @@ export default function App() {
   }, [surferState.totalSteps, mode]);
 
   // Damping = 0
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (config.dampingFactor === 0) {
       fire(
@@ -247,7 +242,6 @@ export default function App() {
   }, [config.dampingFactor]);
 
   // Damping = 1
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (config.dampingFactor === 1) {
       fire(
