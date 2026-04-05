@@ -6,6 +6,8 @@ import type { AppConfig, InteractionMode } from './types';
 import CollapsiblePanel from './components/CollapsiblePanel';
 import TopBar from './components/TopBar';
 import GraphCanvas from './components/GraphCanvas';
+import RankDisplay from './components/RankDisplay';
+import ConvergenceSpark from './components/ConvergenceSpark';
 
 const DEFAULT_CONFIG: AppConfig = {
   dampingFactor: 0.85,
@@ -90,7 +92,6 @@ export default function App() {
 
   // Suppress unused warning for nodeIds (used in future tasks)
   void nodeIds;
-  void setConfig;
 
   return (
     <div className="bg-gray-950 text-gray-100 h-screen flex flex-col overflow-hidden">
@@ -118,11 +119,22 @@ export default function App() {
           onNodeDragEnd={graph.unpinNode}
         />
 
-        <div className="w-56 bg-gray-900 border-l border-gray-800 flex-shrink-0 flex flex-col p-3">
-          <div className="text-xs text-gray-500 uppercase tracking-wider mb-2">
-            PageRank{pageRank.prState ? ` — iter ${pageRank.prState.iteration}` : ''}
+        <div className="w-56 bg-gray-900 border-l border-gray-800 flex-shrink-0 flex flex-col overflow-y-auto">
+          <div className="p-3 flex-1">
+            <RankDisplay
+              nodes={graph.nodes}
+              rankVector={pageRank.prState?.rankVector ?? null}
+              nodeColor={graph.nodeColor}
+              iteration={pageRank.prState?.iteration ?? 0}
+            />
+            {pageRank.prState && pageRank.prState.deltaHistory.length > 0 && (
+              <ConvergenceSpark
+                deltaHistory={pageRank.prState.deltaHistory}
+                epsilon={config.epsilon}
+                converged={pageRank.prState.converged}
+              />
+            )}
           </div>
-          <div className="text-xs text-gray-600">Rank display coming in Task 13</div>
         </div>
       </div>
 
