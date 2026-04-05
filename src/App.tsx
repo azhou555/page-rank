@@ -3,6 +3,7 @@ import { SAMPLE_GRAPHS } from './examples/sampleGraphs';
 import { useGraph } from './hooks/useGraph';
 import { usePageRank } from './hooks/usePageRank';
 import { useSurferMode } from './modes/useSurferMode';
+import { useRankFlowMode } from './modes/useRankFlowMode';
 import type { AppConfig, InteractionMode } from './types';
 import CollapsiblePanel from './components/CollapsiblePanel';
 import TopBar from './components/TopBar';
@@ -49,6 +50,33 @@ export default function App() {
     if (mode !== 'surfer') resetSurfer();
   }, [mode, resetSurfer]);
 
+  const { inspectedNodeId, inspect, pulses } = useRankFlowMode(
+    graph.edges,
+    pageRank.prState?.rankVector ?? null,
+    pageRank.prState?.transitionMatrix ?? null,
+    nodeIds
+  );
+
+  const [flowTick, setFlowTick] = useState(0);
+  const animFrameRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (mode !== 'rankflow' || pulses.length === 0) {
+      cancelAnimationFrame(animFrameRef.current);
+      return;
+    }
+    let last = 0;
+    function tick(ts: number) {
+      if (ts - last > 16) {
+        setFlowTick(t => (t + 1) % 100);
+        last = ts;
+      }
+      animFrameRef.current = requestAnimationFrame(tick);
+    }
+    animFrameRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animFrameRef.current);
+  }, [mode, pulses.length]);
+
   // Track pending edge source for shift+click edge creation
   const pendingEdgeSourceRef = useRef<string | null>(null);
 
@@ -78,7 +106,9 @@ export default function App() {
       setSelectedEdgeId(null);
       setSelectedNodeId(prev => (prev === id ? null : id));
     } else if (mode === 'rankflow') {
-      setSelectedNodeId(prev => (prev === id ? null : id));
+      const newId = id === inspectedNodeId ? null : id;
+      setSelectedNodeId(newId);
+      inspect(newId);
     }
   }
 
@@ -147,6 +177,8 @@ export default function App() {
           onNodeDrag={graph.pinNode}
           onNodeDragEnd={graph.unpinNode}
           surferNodeId={mode === 'surfer' ? surferState.currentNodeId : null}
+          flowPulses={mode === 'rankflow' ? pulses : undefined}
+          flowTick={flowTick}
         />
 
         <div className="w-56 bg-gray-900 border-l border-gray-800 flex-shrink-0 flex flex-col overflow-y-auto">
