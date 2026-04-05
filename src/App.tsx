@@ -4,6 +4,7 @@ import { useGraph } from './hooks/useGraph';
 import { usePageRank } from './hooks/usePageRank';
 import { useSurferMode } from './modes/useSurferMode';
 import { useRankFlowMode } from './modes/useRankFlowMode';
+import { useWhatIfMode } from './modes/useWhatIfMode';
 import type { AppConfig, InteractionMode } from './types';
 import CollapsiblePanel from './components/CollapsiblePanel';
 import TopBar from './components/TopBar';
@@ -76,6 +77,14 @@ export default function App() {
     animFrameRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animFrameRef.current);
   }, [mode, pulses.length]);
+
+  const whatIf = useWhatIfMode(
+    graph.nodes,
+    graph.edges,
+    pageRank.prState?.rankVector ?? null,
+    config.dampingFactor,
+    config.epsilon
+  );
 
   // Track pending edge source for shift+click edge creation
   const pendingEdgeSourceRef = useRef<string | null>(null);
@@ -179,6 +188,13 @@ export default function App() {
           surferNodeId={mode === 'surfer' ? surferState.currentNodeId : null}
           flowPulses={mode === 'rankflow' ? pulses : undefined}
           flowTick={flowTick}
+          onShiftHover={(_srcId, tgtId) => {
+            if (mode === 'edit') whatIf.setHoverTarget(selectedNodeId, tgtId);
+          }}
+          shiftSourceId={selectedNodeId}
+          ghostEdge={mode === 'edit' && whatIf.ghostEdge
+            ? { ...whatIf.ghostEdge, isInvalid: whatIf.isInvalid }
+            : null}
         />
 
         <div className="w-56 bg-gray-900 border-l border-gray-800 flex-shrink-0 flex flex-col overflow-y-auto">
@@ -189,6 +205,7 @@ export default function App() {
               nodeColor={graph.nodeColor}
               iteration={pageRank.prState?.iteration ?? 0}
               visitFrequency={mode === 'surfer' ? visitFrequency : undefined}
+              whatIfDeltas={mode === 'edit' ? whatIf.deltas : undefined}
             />
             {pageRank.prState && pageRank.prState.deltaHistory.length > 0 && (
               <ConvergenceSpark

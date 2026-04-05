@@ -33,6 +33,8 @@ interface Props {
   surferNodeId?: string | null;
   flowPulses?: FlowPulse[];
   flowTick?: number;
+  onShiftHover?: (sourceId: string | null, targetId: string | null) => void;
+  shiftSourceId?: string | null;
 }
 
 const MIN_R = 12;
@@ -52,6 +54,8 @@ export default function GraphCanvas({
   ghostEdge,
   surferNodeId,
   flowPulses, flowTick,
+  onShiftHover,
+  shiftSourceId,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<{ nodeId: string } | null>(null);
@@ -96,6 +100,20 @@ export default function GraphCanvas({
   // Suppress unused warning for mode (used in future tasks for cursor changes etc.)
   void mode;
 
+  function handleSvgMouseMove(e: React.MouseEvent) {
+    if (!e.shiftKey || !onShiftHover) return;
+    const { x, y } = getSvgPoint(e);
+    const hovered = nodes.find(n => {
+      const r = nodeRadius(rankOf(n.id));
+      return Math.sqrt((n.x - x) ** 2 + (n.y - y) ** 2) < r + 8;
+    });
+    onShiftHover(shiftSourceId ?? null, hovered?.id ?? null);
+  }
+
+  function handleSvgMouseLeave() {
+    onShiftHover?.(null, null);
+  }
+
   return (
     <div className="flex-1 relative overflow-hidden bg-gray-950">
       {nodes.length === 0 && (
@@ -110,6 +128,8 @@ export default function GraphCanvas({
         onClick={handleSvgClick}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onMouseMove={handleSvgMouseMove}
+        onMouseLeave={handleSvgMouseLeave}
       >
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5"
