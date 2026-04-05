@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { SAMPLE_GRAPHS } from './examples/sampleGraphs';
 import { useGraph } from './hooks/useGraph';
 import { usePageRank } from './hooks/usePageRank';
@@ -15,11 +15,9 @@ const DEFAULT_CONFIG: AppConfig = {
 
 export default function App() {
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
-  void setConfig; // used by future ControlPanel
   const [mode, setMode] = useState<InteractionMode>('edit');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
-  void setSelectedNodeId; void setSelectedEdgeId; // used by future interaction handlers
 
   const graph = useGraph(SAMPLE_GRAPHS[1]); // start with 6-node web
   const pageRank = usePageRank(
@@ -30,6 +28,70 @@ export default function App() {
     config.animationSpeed
   );
 
+  const nodeIds = useMemo(() => graph.nodes.map(n => n.id), [graph.nodes]);
+
+  // Track pending edge source for shift+click edge creation
+  const pendingEdgeSourceRef = useRef<string | null>(null);
+
+  function handleCanvasClick(x: number, y: number) {
+    if (mode !== 'edit') return;
+    if (pendingEdgeSourceRef.current) {
+      pendingEdgeSourceRef.current = null;
+      setSelectedNodeId(null);
+      return;
+    }
+    graph.addNode(x, y);
+  }
+
+  function handleNodeClick(id: string, e: React.MouseEvent) {
+    if (mode === 'edit') {
+      if (e.shiftKey) {
+        if (!pendingEdgeSourceRef.current) {
+          pendingEdgeSourceRef.current = id;
+          setSelectedNodeId(id);
+        } else {
+          graph.addEdge(pendingEdgeSourceRef.current, id);
+          pendingEdgeSourceRef.current = null;
+          setSelectedNodeId(null);
+        }
+        return;
+      }
+      setSelectedEdgeId(null);
+      setSelectedNodeId(prev => (prev === id ? null : id));
+    } else if (mode === 'rankflow') {
+      setSelectedNodeId(prev => (prev === id ? null : id));
+    }
+  }
+
+  function handleEdgeClick(id: string, e: React.MouseEvent) {
+    if (mode !== 'edit') return;
+    e.stopPropagation();
+    setSelectedNodeId(null);
+    setSelectedEdgeId(prev => (prev === id ? null : id));
+  }
+
+  // Delete selected node or edge on Backspace/Delete
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+      if (selectedNodeId) { graph.removeNode(selectedNodeId); setSelectedNodeId(null); }
+      if (selectedEdgeId) { graph.removeEdge(selectedEdgeId); setSelectedEdgeId(null); }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedNodeId, selectedEdgeId, graph]);
+
+  // Reset selection when mode changes
+  useEffect(() => {
+    setSelectedNodeId(null);
+    setSelectedEdgeId(null);
+    pendingEdgeSourceRef.current = null;
+  }, [mode]);
+
+  // Suppress unused warning for nodeIds (used in future tasks)
+  void nodeIds;
+  void setConfig;
+
   return (
     <div className="bg-gray-950 text-gray-100 h-screen flex flex-col overflow-hidden">
       <TopBar
@@ -39,7 +101,6 @@ export default function App() {
         onLoadGraph={graph.loadGraph}
       />
 
-      {/* Main area */}
       <div className="flex flex-1 overflow-hidden">
         <GraphCanvas
           nodes={graph.nodes}
@@ -48,9 +109,15 @@ export default function App() {
           nodeColor={graph.nodeColor}
           selectedNodeId={selectedNodeId}
           selectedEdgeId={selectedEdgeId}
+          mode={mode}
+          onCanvasClick={handleCanvasClick}
+          onNodeClick={handleNodeClick}
+          onEdgeClick={handleEdgeClick}
+          onNodeDragStart={graph.pinNode}
+          onNodeDrag={graph.pinNode}
+          onNodeDragEnd={graph.unpinNode}
         />
 
-        {/* Sidebar placeholder */}
         <div className="w-56 bg-gray-900 border-l border-gray-800 flex-shrink-0 flex flex-col p-3">
           <div className="text-xs text-gray-500 uppercase tracking-wider mb-2">
             PageRank{pageRank.prState ? ` — iter ${pageRank.prState.iteration}` : ''}
@@ -59,7 +126,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Collapsible panels */}
       <div className="flex-shrink-0">
         <CollapsiblePanel title="Matrix View" subtitle="Adjacency · Transition · Google">
           <div className="text-xs text-gray-600">Matrix view coming in Task 15</div>
