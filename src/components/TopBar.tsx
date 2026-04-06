@@ -18,41 +18,58 @@ const MODES: { id: InteractionMode; label: string; title: string }[] = [
 export default function TopBar({ mode, onModeChange, sampleGraphs, onLoadGraph }: Props) {
   return (
     <div className="flex-shrink-0">
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-2 flex items-center gap-3">
-        <span className="font-semibold text-sm mr-2">
-          <span className="text-blue-400">PageRank</span> Visualizer
+      <div className="bg-ink-900 border-b border-ink-700 px-5 h-12 flex items-center gap-5">
+
+        {/* Brand */}
+        <span className="flex items-baseline gap-2 select-none flex-shrink-0">
+          <span className="font-display font-semibold text-xl text-ink-50 leading-none tracking-tight">
+            PageRank
+          </span>
+          <span className="text-xs text-ink-400 font-light tracking-widest uppercase">
+            Visualizer
+          </span>
         </span>
 
-        {/* Mode toggle */}
-        <div className="flex rounded-md border border-gray-700 overflow-hidden">
+        {/* Divider */}
+        <div className="w-px h-4 bg-ink-600 flex-shrink-0" />
+
+        {/* Mode tabs */}
+        <nav className="flex items-stretch h-full">
           {MODES.map(m => (
             <button
               key={m.id}
               title={m.title}
               onClick={() => onModeChange(m.id)}
-              className={`text-xs px-3 py-1 transition-colors ${
+              className={`relative text-sm font-medium px-4 flex items-center transition-colors ${
                 mode === m.id
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800'
+                  ? 'text-amber-400'
+                  : 'text-ink-300 hover:text-ink-100'
               }`}
             >
               {m.label}
+              {mode === m.id && (
+                <span className="absolute bottom-0 inset-x-4 h-[2px] bg-amber-400 rounded-t" />
+              )}
             </button>
           ))}
-        </div>
+        </nav>
 
         {/* Sample graphs */}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-xs text-ink-500 uppercase tracking-wider mr-1">
+            Load
+          </span>
           {sampleGraphs.map(g => (
             <button
               key={g.name}
               onClick={() => onLoadGraph(g)}
-              className="text-xs px-2.5 py-1 rounded border border-gray-700 hover:border-blue-500 text-gray-400 hover:text-gray-200 transition-colors"
+              className="text-xs text-ink-300 hover:text-ink-100 px-2.5 py-1 border border-ink-600 hover:border-ink-400 rounded transition-colors font-medium"
             >
               {g.name}
             </button>
           ))}
         </div>
+
       </div>
       <ModeHintBar mode={mode} />
     </div>

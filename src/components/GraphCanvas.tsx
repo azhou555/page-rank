@@ -115,10 +115,10 @@ export default function GraphCanvas({
   }
 
   return (
-    <div className="flex-1 relative overflow-hidden bg-gray-950">
+    <div className="flex-1 relative overflow-hidden bg-ink-950">
       {nodes.length === 0 && (
-        <span className="absolute bottom-3 left-3 text-xs text-gray-700 bg-gray-900/80 px-2 py-1 rounded border border-gray-800">
-          Click canvas to add a node · Shift+click two nodes to add an edge
+        <span className="absolute bottom-4 left-4 text-sm text-ink-400 italic">
+          Click to add a node  ·  Shift+click two nodes to connect them
         </span>
       )}
       <svg
@@ -134,11 +134,11 @@ export default function GraphCanvas({
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5"
             markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#2e4460" />
           </marker>
           <marker id="arrow-selected" viewBox="0 0 10 10" refX="10" refY="5"
             markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#60a5fa" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#c8963a" />
           </marker>
         </defs>
 
@@ -164,7 +164,7 @@ export default function GraphCanvas({
             <line
               key={edge.id}
               x1={x1} y1={y1} x2={x2} y2={y2}
-              stroke={isSelected ? '#60a5fa' : '#374151'}
+              stroke={isSelected ? '#c8963a' : '#1e3050'}
               strokeWidth={isSelected ? 2 : 1.5}
               markerEnd={`url(#arrow${isSelected ? '-selected' : ''})`}
               style={{ cursor: 'pointer' }}
@@ -181,7 +181,7 @@ export default function GraphCanvas({
           return (
             <line
               x1={src.x} y1={src.y} x2={tgt.x} y2={tgt.y}
-              stroke={ghostEdge.isInvalid ? '#ef4444' : '#60a5fa'}
+              stroke={ghostEdge.isInvalid ? '#e06060' : '#c8963a'}
               strokeWidth={1.5}
               strokeDasharray="6 3"
               opacity={0.6}
@@ -203,7 +203,7 @@ export default function GraphCanvas({
             <circle
               key={`pulse-${pulse.edgeId}`}
               cx={px} cy={py} r={radius}
-              fill="#a78bfa"
+              fill="#a080d8"
               opacity={0.75}
               style={{ pointerEvents: 'none' }}
             />
@@ -224,7 +224,7 @@ export default function GraphCanvas({
               onPointerDown={(e) => handleNodePointerDown(e, node.id)}
             >
               {isSelected && (
-                <circle r={r + 4} fill="none" stroke="#60a5fa" strokeWidth={2} opacity={0.6} />
+                <circle r={r + 4} fill="none" stroke="#c8963a" strokeWidth={2} opacity={0.5} />
               )}
               <circle
                 r={r}
@@ -255,8 +255,8 @@ export default function GraphCanvas({
               cx={node.x}
               cy={node.y}
               r={8}
-              fill="#fbbf24"
-              stroke="#f59e0b"
+              fill="#e0b060"
+              stroke="#c8963a"
               strokeWidth={2}
               opacity={0.9}
               style={{ pointerEvents: 'none' }}

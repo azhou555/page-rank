@@ -269,7 +269,7 @@ export default function App() {
   }, [graph.nodes, graph.edges]);
 
   return (
-    <div className="bg-gray-950 text-gray-100 h-screen flex flex-col overflow-hidden">
+    <div className="bg-ink-950 text-ink-50 h-screen flex flex-col overflow-hidden">
       <TopBar
         mode={mode}
         onModeChange={setMode}
@@ -304,7 +304,7 @@ export default function App() {
             : null}
         />
 
-        <div className="w-56 bg-gray-900 border-l border-gray-800 flex-shrink-0 flex flex-col overflow-y-auto">
+        <div className="w-56 bg-ink-900 border-l border-ink-700 flex-shrink-0 flex flex-col overflow-y-auto">
           <div className="p-3 flex-1">
             <RankDisplay
               nodes={graph.nodes}

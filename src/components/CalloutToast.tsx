@@ -1,12 +1,20 @@
-// src/components/CalloutToast.tsx
 import { useState, useEffect } from 'react';
 
 export interface Callout {
   id: string;
   title: string;
   message: string;
-  accentColor: string; // Tailwind border-color class, e.g. 'border-blue-400'
+  accentColor: string; // Tailwind border-color class, e.g. 'border-green-400'
 }
+
+const ACCENT_MAP: Record<string, string> = {
+  'border-green-400':  '#3cc97a',
+  'border-yellow-400': '#c8963a',
+  'border-orange-400': '#e07830',
+  'border-purple-400': '#a080d8',
+  'border-blue-400':   '#6090c8',
+  'border-red-400':    '#e06060',
+};
 
 interface Props {
   callout: Callout | null;
@@ -18,28 +26,39 @@ export default function CalloutToast({ callout, onDismiss }: Props) {
 
   useEffect(() => {
     if (!callout) { setVisible(false); return; }
-    // Trigger slide-in on next frame
     const showTimer = setTimeout(() => setVisible(true), 10);
-    // Auto-dismiss after 8s
     const hideTimer = setTimeout(() => onDismiss(), 8_000);
     return () => { clearTimeout(showTimer); clearTimeout(hideTimer); };
-  }, [callout?.id]); // re-run when callout id changes
+  }, [callout?.id]);
 
   if (!callout) return null;
 
+  const accent = ACCENT_MAP[callout.accentColor] ?? 'var(--amber-400)';
+
   return (
     <div
-      className={`fixed bottom-4 left-4 max-w-sm bg-gray-900 border-l-4 border border-gray-700 ${callout.accentColor} rounded-md shadow-lg p-3 transition-transform duration-300 z-50`}
-      style={{ transform: visible ? 'translateX(0)' : 'translateX(-110%)' }}
+      className="fixed bottom-5 left-5 w-80 bg-ink-900 rounded shadow-2xl z-50 transition-all duration-300"
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'translateY(0)' : 'translateY(10px)',
+        borderLeft: `3px solid ${accent}`,
+      }}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="text-sm font-semibold text-gray-100 mb-0.5">{callout.title}</div>
-          <div className="text-xs text-gray-400 leading-relaxed">{callout.message}</div>
+      <div className="px-4 py-3.5 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div
+            className="text-xs font-semibold uppercase tracking-wider mb-1.5"
+            style={{ color: accent }}
+          >
+            {callout.title}
+          </div>
+          <div className="text-sm text-ink-200 leading-relaxed">
+            {callout.message}
+          </div>
         </div>
         <button
           onClick={onDismiss}
-          className="text-gray-600 hover:text-gray-300 text-sm flex-shrink-0 mt-0.5 transition-colors"
+          className="text-sm text-ink-500 hover:text-ink-200 flex-shrink-0 mt-0.5 transition-colors"
           aria-label="Dismiss"
         >
           ✕

@@ -11,17 +11,25 @@ export default function CollapsiblePanel({ title, subtitle, defaultOpen = false,
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-t border-gray-800">
+    <div className={`border-t border-ink-700 ${open ? 'border-l-2 border-l-amber-600' : ''}`}>
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-2 px-4 py-2.5 hover:bg-gray-900 transition-colors text-left"
+        className="w-full flex items-center gap-2.5 px-4 py-3 hover:bg-ink-900/60 transition-colors text-left"
       >
-        <span className={`text-gray-500 text-xs transition-transform ${open ? 'rotate-90' : ''}`}>▶</span>
-        <span className="text-sm font-medium text-gray-300">{title}</span>
-        {subtitle && <span className="ml-auto text-xs text-gray-600">{subtitle}</span>}
+        <span className="text-amber-600 w-3 select-none flex-shrink-0 font-mono text-sm">
+          {open ? '−' : '+'}
+        </span>
+        <span className="text-sm font-semibold text-ink-200 tracking-wide uppercase">
+          {title}
+        </span>
+        {subtitle && (
+          <span className="ml-auto text-xs text-ink-500">
+            {subtitle}
+          </span>
+        )}
       </button>
       {open && (
-        <div className="bg-gray-950 border-t border-gray-800 px-4 py-3">
+        <div className="bg-ink-950 border-t border-ink-700 px-4 py-4">
           {children}
         </div>
       )}

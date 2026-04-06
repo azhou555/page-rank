@@ -11,33 +11,33 @@ function MatrixTable({ title, formula, matrix, labels }: MatrixTableProps) {
   function cellStyle(val: number): React.CSSProperties {
     const intensity = val / maxVal;
     return {
-      background: `rgba(88,166,255,${intensity * 0.35})`,
-      color: intensity > 0.6 ? '#93c5fd' : intensity > 0.2 ? '#c9d1d9' : '#6b7280',
-      fontWeight: intensity > 0.6 ? 600 : 400,
+      background: `rgba(200,150,58,${intensity * 0.25})`,
+      color: intensity > 0.6 ? '#c8963a' : intensity > 0.2 ? '#9aaac0' : '#2e4460',
+      fontWeight: intensity > 0.6 ? 500 : 400,
     };
   }
 
   return (
     <div className="flex-shrink-0">
-      <div className="text-[10px] text-gray-500 uppercase tracking-wider mb-1.5 font-semibold">{title}</div>
+      <div className="font-mono text-[10px] text-ink-400 uppercase tracking-[0.1em] mb-2">{title}</div>
       <div className="overflow-x-auto">
-        <table className="border-collapse text-[10px] tabular-nums">
+        <table className="border-collapse font-mono text-[10px] tabular-nums">
           <thead>
             <tr>
               <td className="w-5" />
               {labels.map(l => (
-                <td key={l} className="w-8 h-5 text-center text-gray-600 font-medium">{l}</td>
+                <td key={l} className="w-8 h-5 text-center text-ink-500 font-medium">{l}</td>
               ))}
             </tr>
           </thead>
           <tbody>
             {matrix.map((row, i) => (
               <tr key={i}>
-                <td className="text-gray-600 font-medium pr-1 text-right">{labels[i]}</td>
+                <td className="text-ink-500 font-medium pr-1 text-right">{labels[i]}</td>
                 {row.map((val, j) => (
                   <td
                     key={j}
-                    className="w-8 h-6 text-center border border-gray-800"
+                    className="w-8 h-6 text-center border border-ink-700"
                     style={cellStyle(val)}
                   >
                     {val.toFixed(2)}
@@ -48,7 +48,7 @@ function MatrixTable({ title, formula, matrix, labels }: MatrixTableProps) {
           </tbody>
         </table>
       </div>
-      <div className="text-[9px] text-gray-600 mt-1 italic">{formula}</div>
+      <div className="font-mono text-[10px] text-ink-500 mt-1.5 italic">{formula}</div>
     </div>
   );
 }
@@ -63,7 +63,7 @@ interface Props {
 
 export default function MatrixView({ labels, adjacencyMatrix, transitionMatrix, googleMatrix, dampingFactor }: Props) {
   const n = labels.length;
-  if (n === 0) return <div className="text-xs text-gray-600">Add nodes to see matrices</div>;
+  if (n === 0) return <div className="font-mono text-[9px] text-ink-500">Add nodes to see matrices</div>;
 
   return (
     <div className="flex gap-6 overflow-x-auto pb-1">
